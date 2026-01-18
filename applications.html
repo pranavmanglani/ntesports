@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Null Trace Esports</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg-1:#050506;
+  --bg-2:#0f1014;
+  --panel:rgba(255,255,255,0.035);
+  --line:rgba(255,255,255,0.08);
+  --text:#ffffff;
+  --muted:#bfc3cb;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Inter',sans-serif;
+  color:var(--text);
+  overflow-x:hidden;
+  background:
+    radial-gradient(1200px 600px at 15% 85%, rgba(255,255,255,0.08), transparent 70%),
+    radial-gradient(900px 500px at 85% 20%, rgba(255,255,255,0.06), transparent 65%),
+    linear-gradient(165deg, var(--bg-1), var(--bg-2) 60%);
+}
+.orb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55}
+.orb.one{top:14%;left:-4%;width:260px;height:260px;background:linear-gradient(135deg,rgba(255,255,255,.3),transparent)}
+.orb.two{bottom:-6%;right:6%;width:300px;height:300px;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent)}
+nav{
+  position:sticky;top:0;z-index:10;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1.3rem 3.2rem;
+}
+nav ul{list-style:none;display:flex;gap:2.4rem}
+nav li{font-family:'Orbitron';font-size:.9rem;letter-spacing:1.6px;color:var(--muted);position:relative}
+nav a{text-decoration:none;color:inherit}
+nav li::after{
+  content:"";
+  position:absolute;
+  bottom:-6px;left:0;
+  width:0;height:2px;
+  background:white;
+  transition:.3s;
+}
+nav li:hover{color:white}
+nav li:hover::after{width:100%}
+section{
+  max-width:1200px;
+  margin:auto;
+  padding:4.2rem 2.2rem;
+  opacity:0;
+  transform:translateY(60px);
+  transition:all .9s cubic-bezier(.2,.8,.2,1);
+}
+section.show{opacity:1;transform:translateY(0)}
+.hero{min-height:85vh;display:grid;place-items:center;text-align:center}
+.hero-logo{
+  font-family:'Orbitron';
+  font-size:110px;
+  letter-spacing:6px;
+  margin-bottom:1.2rem;
+  transition:.4s;
+}
+.hero-logo:hover{transform:scale(1.05)}
+footer{
+  text-align:center;
+  padding:2.6rem;
+  color:var(--muted);
+  border-top:1px solid rgba(255,255,255,.08);
+  margin-top:3rem;
+  font-size:.85rem;
+}
+
+/* FORM INPUTS + BUTTON GLASS STYLE */
+input{
+  width:100%;
+  padding:12px 16px;
+  border:none;
+  border-radius:999px;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  outline:none;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: all 0.3s;
+}
+input::placeholder{
+  color: rgba(255,255,255,0.5);
+}
+input:focus{
+  border-color: rgba(255,255,255,0.2);
+}
+
+/* BUTTON MATCHING GLASS STYLE */
+button{
+  width:100%;
+  padding:12px;
+  border-radius:999px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  font-family:'Orbitron',sans-serif;
+  font-weight:600;
+  cursor:pointer;
+  transition: all 0.3s;
+}
+button:hover{
+  background: rgba(255,255,255,0.12);
+  transform: scale(1.03);
+  border-color: rgba(255,255,255,0.15);
+}
+
+/* GLASSY CONTACTS TABLE */
+#contacts-table-container{
+  margin-top:40px;
+  max-width:700px;
+  margin-left:auto;
+  margin-right:auto;
+  background: rgba(0,0,0,0.35);
+  border-radius:16px;
+  backdrop-filter: blur(14px);
+  padding:20px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.6);
+}
+#contacts-table{
+  width:100%;
+  border-collapse: collapse;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+}
+#contacts-table th, #contacts-table td{
+  padding:12px 16px;
+  text-align:left;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+#contacts-table th{
+  background: rgba(255,255,255,0.08);
+  font-family:'Orbitron',sans-serif;
+  font-weight:600;
+  letter-spacing:1px;
+}
+#contacts-table tr:hover td{
+  background: rgba(255,255,255,0.06);
+  transition: background 0.3s;
+}
+</style>
+</head>
+
+<body>
+
+<div class="orb one"></div>
+<div class="orb two"></div>
+
+<nav>
+  <div>
+    <div style="font-family:Orbitron;font-size:28px;letter-spacing:4px">NT</div>
+    <div style="font-size:11px;color:var(--muted)">Your Next Favourite Gaming Community</div>
+  </div>
+</nav>
+
+<section class="hero show">
+  <div>
+    <div class="hero-logo">NT</div>
+
+    <!-- FORM -->
+    <div style="max-width:420px;margin:auto;display:grid;gap:14px">
+      <input id="name" placeholder="First Name" />
+      <input id="lastname" placeholder="Last Name" />
+      <input id="mobile" placeholder="Mobile (+91XXXXXXXXXX)" />
+      <input id="discord" placeholder="Discord ID" />
+      <button onclick="submitForm()">SUBMIT</button>
+      <div id="status" style="color:var(--muted);font-size:13px"></div>
+    </div>
+
+
+<footer>© 2026 NULL TRACE ESPORTS</footer>
+
+<script>
+const supabaseClient = supabase.createClient(
+  "https://tqimgatthswsurusdkqz.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxaW1nYXR0aHN3c3VydXNka3F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg3MzMyMzgsImV4cCI6MjA4NDMwOTIzOH0.3oCxLb3GyNH8HCeoddmTvce2icGiYrcfm19-_EDnQm4"
+);
+
+async function submitForm(){
+  const { error } = await supabaseClient
+    .from("contact")
+    .insert([{
+      name: document.getElementById("name").value,
+      lastname: document.getElementById("lastname").value,
+      mobile_number: document.getElementById("mobile").value,
+      discord_id: document.getElementById("discord").value
+    }]);
+
+  document.getElementById("status").innerText =
+    error ? `❌ ${error.message}` : "✅ Submitted successfully";
+
+  if(!error) fetchContacts();
+}
+
+// Fetch and show contacts
+async function fetchContacts(){
+  const { data, error } = await supabaseClient
+    .from("contact")
+    .select("*")
+    .order('name', { ascending: true });
+
+  const tbody = document.getElementById("contacts-body");
+  tbody.innerHTML = "";
+  if(data && data.length){
+    data.forEach(row=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${row.name}</td>
+                      <td>${row.lastname}</td>
+                      <td>${row.mobile_number}</td>
+                      <td>${row.discord_id}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+}
+
+// Initial load
+fetchContacts();
+</script>
+
+</body>
+</html>

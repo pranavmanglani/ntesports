@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>View Contacts - Null Trace Esports</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg-1:#050506;
+  --bg-2:#0f1014;
+  --panel:rgba(255,255,255,0.035);
+  --line:rgba(255,255,255,0.08);
+  --text:#ffffff;
+  --muted:#bfc3cb;
+}
+body{
+  font-family:'Inter',sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 15% 85%, rgba(255,255,255,0.08), transparent 70%),
+    radial-gradient(900px 500px at 85% 20%, rgba(255,255,255,0.06), transparent 65%),
+    linear-gradient(165deg, var(--bg-1), var(--bg-2) 60%);
+  padding:40px 20px;
+}
+h1{
+  font-family:'Orbitron',sans-serif;
+  font-size:48px;
+  text-align:center;
+  margin-bottom:30px;
+}
+#contacts-table-container{
+  max-width:900px;
+  margin:auto;
+  background: rgba(0,0,0,0.35);
+  border-radius:16px;
+  backdrop-filter: blur(14px);
+  padding:20px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.6);
+}
+#contacts-table{
+  width:100%;
+  border-collapse: collapse;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+}
+#contacts-table th, #contacts-table td{
+  padding:12px 16px;
+  text-align:left;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+#contacts-table th{
+  background: rgba(255,255,255,0.08);
+  font-family:'Orbitron',sans-serif;
+  font-weight:600;
+  letter-spacing:1px;
+}
+#contacts-table tr:hover td{
+  background: rgba(255,255,255,0.06);
+  transition: background 0.3s;
+}
+</style>
+</head>
+<body>
+
+<h1>Submitted Contacts</h1>
+
+<div id="contacts-table-container">
+  <table id="contacts-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Lastname</th>
+        <th>Mobile</th>
+        <th>Discord ID</th>
+      </tr>
+    </thead>
+    <tbody id="contacts-body">
+      <!-- Data will be injected here -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+const supabaseClient = supabase.createClient(
+  "https://tqimgatthswsurusdkqz.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRxaW1nYXR0aHN3c3VydXNka3F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg3MzMyMzgsImV4cCI6MjA4NDMwOTIzOH0.3oCxLb3GyNH8HCeoddmTvce2icGiYrcfm19-_EDnQm4"
+);
+
+// Fetch all contacts
+async function fetchContacts(){
+  const { data, error } = await supabaseClient
+    .from("contact")
+    .select("*")
+    .order('name', { ascending: true });
+
+  const tbody = document.getElementById("contacts-body");
+  tbody.innerHTML = "";
+
+  if(error){
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:red;">❌ ${error.message}</td></tr>`;
+    return;
+  }
+
+  if(data.length === 0){
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);">No contacts submitted yet.</td></tr>`;
+    return;
+  }
+
+  data.forEach(row=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${row.name}</td>
+                    <td>${row.lastname}</td>
+                    <td>${row.mobile_number}</td>
+                    <td>${row.discord_id}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// Initial load
+fetchContacts();
+</script>
+
+</body>
+</html>
